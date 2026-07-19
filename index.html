@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Rocket Chick</title>
+<style>
+body{margin:0;font-family:Arial;background:linear-gradient(#63c9ff,#dff7ff);overflow:hidden}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+.card{background:#fff;padding:24px;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.25);width:340px;text-align:center}
+input,button{width:100%;padding:10px;margin:8px 0;border-radius:10px;border:1px solid #ccc}
+button{background:#ffcb2f;border:none;font-weight:bold;cursor:pointer}
+#game{display:none}
+#hud{position:fixed;right:15px;top:15px;background:#ffffffdd;padding:14px;border-radius:14px;width:220px}
+#rocket{position:absolute;left:120px;bottom:120px;font-size:64px}
+#ground{position:fixed;left:0;right:0;bottom:0;height:120px;background:#49b84d}
+</style></head><body>
+<div id="menu" class="screen"><div class="card">
+<h1>🚀 Rocket Chick</h1>
+<p>Create a profile</p>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button id="playBtn">Play</button>
+</div></div>
+
+<div id="game">
+<div id="ground"></div>
+<div id="rocket">🚀🐥</div>
+<div id="hud">
+<div id="welcome"></div><hr>
+💰 $<span id="money">100</span><br>
+⛽ <span id="fuel">0</span>/100<br>
+🚀 Engine <span id="engine">1</span><br><br>
+<button id="fuelBtn">Buy Fuel ($5)</button>
+<button id="launchBtn">Launch</button>
+</div></div>
+
+<script>
+const menu=document.getElementById("menu"),game=document.getElementById("game");
+const welcome=document.getElementById("welcome");
+const playBtn=document.getElementById("playBtn");
+const fuelText=document.getElementById("fuel");
+const moneyText=document.getElementById("money");
+const rocket=document.getElementById("rocket");
+
+let money=100,fuel=0,flying=false,y=120,v=0;
+
+playBtn.addEventListener("click",()=>{
+ const u=document.getElementById("username").value.trim()||"Player";
+ localStorage.setItem("rc_name",u);
+ welcome.textContent="👋 "+u;
+ menu.style.display="none";
+ game.style.display="block";
+});
+
+const saved=localStorage.getItem("rc_name");
+if(saved){welcome.textContent="👋 "+saved;menu.style.display="none";game.style.display="block";}
+
+function update(){moneyText.textContent=money;fuelText.textContent=fuel;}
+document.getElementById("fuelBtn").onclick=()=>{if(money>=5&&fuel<100){money-=5;fuel+=10;update();}};
+document.getElementById("launchBtn").onclick=()=>{if(!flying&&fuel>0){flying=true;v=fuel*0.45;fuel=0;update();}};
+function loop(){
+ if(flying){
+  y+=v;v-=0.2;rocket.style.bottom=y+"px";
+  if(v<=0){
+   let dist=Math.floor(y-120),earn=Math.max(0,Math.floor(dist/5));
+   money+=earn;alert("Distance: "+dist+"m\nEarned $"+earn);
+   y=120;rocket.style.bottom="120px";flying=false;update();
+  }
+ }
+ requestAnimationFrame(loop);
+}
+update();loop();
+</script></body></html>
